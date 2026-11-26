@@ -5,6 +5,10 @@ from django.db import models
 from django.utils import timezone
 
 
+def validate_past_date(value):
+    """Méthode 1 : la date doit être antérieure à la date du jour."""
+    if value >= timezone.localdate():
+        raise ValidationError("La date de naissance doit être antérieure à la date du jour.")
 
 
 class User(AbstractUser):
@@ -18,4 +22,4 @@ class Doctor(User):
 class Patient(User):
     national_id = models.CharField(max_length=8, unique=True)
     phone = models.CharField(max_length=8)
-    birth_date = models.DateField()
+    birth_date = models.DateField(validators=[validate_past_date])
