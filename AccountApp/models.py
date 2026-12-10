@@ -15,11 +15,53 @@ class User(AbstractUser):
     pass
 
 
+class Specialty(models.Model):
+    name = models.CharField(max_length=100)
+
+    class Meta:
+        verbose_name_plural = "specialties"
+
+    def __str__(self):
+        return self.name
+
+
 class Doctor(User):
-    license_number = models.CharField(max_length=6, unique=True,)
+    license_number = models.CharField(
+        max_length=6,
+        unique=True,
+        validators=[MinLengthValidator(6)],
+    )
+    phone = models.CharField(
+        max_length=8,
+        validators=[RegexValidator(r'^\d{8}$', "Le téléphone doit contenir exactement 8 chiffres.")],
+    )
+    specialties = models.ManyToManyField(Specialty, related_name='doctors')
+
+    class Meta:
+        verbose_name = "Doctor"
+        verbose_name_plural = "Doctors"
 
 
 class Patient(User):
-    national_id = models.CharField(max_length=8, unique=True)
-    phone = models.CharField(max_length=8)
+    national_id = models.CharField(
+        max_length=8,
+        unique=True,
+        validators=[RegexValidator(r'^\d{8}$', "Le CIN doit contenir exactement 8 chiffres.")],
+    )
+    phone = models.CharField(
+        max_length=8,
+        validators=[RegexValidator(r'^\d{8}$', "Le téléphone doit contenir exactement 8 chiffres.")],
+    )
     birth_date = models.DateField(validators=[validate_past_date])
+
+    class Meta:
+        verbose_name = "Patient"
+        verbose_name_plural = "Patients"
+
+    def clean(self):
+        """Méthode 2 : validation de la date de naissance dans clean()."""
+        super().clean()
+        if self.birth_date and self.birth_date >= timezone.localdate():
+            raise ValidationError(
+                {'birth_date': "La date de naissance doit être antérieure à la date du jour."}
+            )

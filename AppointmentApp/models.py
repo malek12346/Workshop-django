@@ -24,4 +24,28 @@ class Appointment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['doctor', 'appointment_date'],
+                name='unique_doctor_appointment_date',
+            ),
+        ]
+        ordering = ['appointment_date']
+
+    def clean(self):
+        super().clean()
+        if not self.appointment_date:
+            return
+        # Règle appliquée à la création ou si la date est modifiée :
+        # un rendez-vous passé reste modifiable (ex. ajout de l'ordonnance).
+        date_changed = True
+        if self.pk:
+            old_date = Appointment.objects.filter(pk=self.pk).values_list('appointment_date', flat=True).first()
+            date_changed = old_date != self.appointment_date
+        if date_changed and self.appointment_date <= timezone.now():
+            raise ValidationError(
+                {'appointment_date': "La date du rendez-vous doit être postérieure à maintenant."}
+            )
+
    
