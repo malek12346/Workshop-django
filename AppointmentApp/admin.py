@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils import timezone
 
 from .models import Appointment
 
@@ -20,3 +21,15 @@ class AppointmentAdmin(admin.ModelAdmin):
         ('Détails', {'fields': ('reason', 'prescription')}),
         ('Suivi', {'fields': ('created_at', 'updated_at')}),
     )
+    actions = ('confirmer', 'annuler')
+
+    @admin.action(description="Confirmer les rendez-vous sélectionnés")
+    def confirmer(self, request, queryset):
+        # update() ne déclenche pas auto_now : on renseigne updated_at ici
+        n = queryset.update(status=Appointment.Status.CONFIRMED, updated_at=timezone.now())
+        self.message_user(request, f"{n} rendez-vous confirmé(s).")
+
+    @admin.action(description="Annuler les rendez-vous sélectionnés")
+    def annuler(self, request, queryset):
+        n = queryset.update(status=Appointment.Status.CANCELLED, updated_at=timezone.now())
+        self.message_user(request, f"{n} rendez-vous annulé(s).")

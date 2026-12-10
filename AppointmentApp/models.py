@@ -47,5 +47,7 @@ class Appointment(models.Model):
             raise ValidationError(
                 {'appointment_date': "La date du rendez-vous doit être postérieure à maintenant."}
             )
+    def __str__(self):
+        return f"Rendez-vous avec Dr. {self.doctor.username} pour {self.patient.username} le {self.appointment_date.strftime('%Y-%m-%d %H:%M')}"
 
    

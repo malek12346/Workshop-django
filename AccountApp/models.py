@@ -41,6 +41,9 @@ class Doctor(User):
         verbose_name = "Doctor"
         verbose_name_plural = "Doctors"
 
+    def __str__(self):
+        return f"Dr. {self.get_full_name() or self.username}"
+
 
 class Patient(User):
     national_id = models.CharField(
@@ -57,6 +60,9 @@ class Patient(User):
     class Meta:
         verbose_name = "Patient"
         verbose_name_plural = "Patients"
+
+    def __str__(self):
+        return f"Patient : {self.get_full_name() or self.username}"
 
     def clean(self):
         """Méthode 2 : validation de la date de naissance dans clean()."""
